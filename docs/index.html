@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀 예산관리</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --line: #e2e5ea;
+      --text: #1f2328;
+      --muted: #6a737d;
+      --accent: #2f6fdb;
+      --warn: #b7791f;
+      --warn-bg: #fff6e0;
+      --over: #c53030;
+      --over-bg: #fde8e8;
+      --ok-bar: #4a8f5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 24px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    .notice {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--warn-bg);
+      border: 1px solid #f0d9a0;
+      border-radius: 6px;
+      color: #7a5410;
+      font-size: 13px;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 48px; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    section h2 { margin: 0 0 4px; font-size: 16px; }
+    .sub { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .filters label.check { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 8px; color: var(--text); font-size: 13px; }
+    select, input[type="date"], .filters input[type="text"] {
+      font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; min-width: 130px;
+    }
+    button {
+      font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button:disabled { opacity: .55; cursor: default; }
+
+    .msg { margin: 0 0 16px; padding: 10px 14px; border-radius: 6px; display: none; }
+    .msg.show { display: block; }
+    .msg.error { background: var(--over-bg); color: var(--over); border: 1px solid #f5b5b5; }
+    .msg.info { background: #e8f0fd; color: #1d4ea3; border: 1px solid #bcd0f5; }
+    .msg.warn { background: var(--warn-bg); color: #7a5410; border: 1px solid #f0d9a0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+    .form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .form-grid label.wide { grid-column: span 2; }
+    .form-grid input[type="text"], .form-grid input[type="number"] {
+      font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; width: 100%;
+    }
+    .form-grid select, .form-grid input[type="date"] { width: 100%; min-width: 0; }
+    .req { color: var(--over); }
+    .form-actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+    section.editing { border-color: var(--accent); box-shadow: 0 0 0 2px #dbe6fb; }
+    .hidden { display: none; }
+    button.small { padding: 3px 10px; font-size: 12px; }
+    button.danger { color: var(--over); border-color: #f0c2c2; }
+    button.danger:hover:not(:disabled) { background: var(--over-bg); }
+    tr.editing-row td { background: #eef4ff; }
+    .hint { font-size: 12px; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: #fafbfc; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.wrap { white-space: normal; }
+    tr.total td { font-weight: 700; background: #fafbfc; }
+    tr.selected td { background: #eef4ff; }
+    tr.deleted td { color: var(--muted); text-decoration: line-through; }
+    .table-wrap { overflow-x: auto; }
+
+    .rate { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .bar { width: 120px; height: 8px; background: #edf0f3; border-radius: 4px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--ok-bar); }
+    .rate.warn { color: var(--warn); font-weight: 600; }
+    .rate.warn .bar > span { background: var(--warn); }
+    .rate.over { color: var(--over); font-weight: 700; }
+    .rate.over .bar > span { background: var(--over); }
+    .neg { color: var(--over); }
+
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; background: #edf0f3; color: var(--muted); }
+    .badge.del { background: var(--over-bg); color: var(--over); }
+    .badge.add { background: #e3f4e8; color: #2b6b3c; }
+    .badge.mod { background: #e8f0fd; color: #1d4ea3; }
+    ul.diff { margin: 0; padding-left: 16px; }
+    ul.diff li { margin: 1px 0; }
+    .old { color: var(--muted); text-decoration: line-through; }
+    button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+    .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .legend b.warn { color: var(--warn); }
+    .legend b.over { color: var(--over); }
+    .empty { color: var(--muted); text-align: center; padding: 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>팀 예산관리</h1>
+    <div class="notice">
+      가상 데이터 전용입니다. 이 페이지의 웹앱 주소를 아는 사람은 누구나 데이터를 읽고 쓸 수 있으니 실제 예산·개인정보를 넣지 마세요.
+    </div>
+  </header>
+
+  <main>
+    <div id="msg" class="msg"></div>
+
+    <section>
+      <h2>조회 조건</h2>
+      <p class="sub">부서·항목·기간으로 지출 목록을 거릅니다.</p>
+      <div class="filters">
+        <label>부서
+          <select id="f-dept"><option value="">전체</option></select>
+        </label>
+        <label>항목
+          <select id="f-item"><option value="">전체</option></select>
+        </label>
+        <label>시작일
+          <input type="date" id="f-from">
+        </label>
+        <label>종료일
+          <input type="date" id="f-to">
+        </label>
+        <label class="check">
+          <input type="checkbox" id="f-deleted"> 삭제 건 포함
+        </label>
+        <button class="primary" id="btn-search">조회</button>
+        <button id="btn-reset">초기화</button>
+      </div>
+    </section>
+
+    <section id="form-section">
+      <h2 id="form-title">지출 등록</h2>
+      <p class="sub">금액은 1원 이상 정수, 부서·항목은 예산에 등록된 것만 고를 수 있습니다. 예산을 넘으면 저장 전에 확인합니다.</p>
+      <form id="expense-form" novalidate>
+        <div class="form-grid">
+          <label><span>일자 <span class="req">*</span></span>
+            <input type="date" id="e-date" required>
+          </label>
+          <label><span>부서 <span class="req">*</span></span>
+            <select id="e-dept" required></select>
+          </label>
+          <label><span>항목 <span class="req">*</span></span>
+            <select id="e-item" required></select>
+          </label>
+          <label><span>금액(원) <span class="req">*</span></span>
+            <input type="number" id="e-amount" min="1" step="1" inputmode="numeric" required>
+          </label>
+          <label class="wide"><span>내용</span>
+            <input type="text" id="e-memo" maxlength="200">
+          </label>
+          <label><span>작성자 <span class="req">*</span></span>
+            <input type="text" id="e-author" maxlength="30" required>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary" id="btn-save">등록</button>
+          <button type="button" class="hidden" id="btn-cancel-edit">수정 취소</button>
+          <span class="hint">작성자는 확인되지 않습니다(로그인 없음). 이 브라우저에 기억해 둡니다.</span>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h2>항목별 예산 대비 집행률</h2>
+      <p class="sub" id="summary-sub">연간예산 대비이므로 기간 필터와 상관없이 올해 전체 지출로 계산합니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th class="num">연간예산</th>
+              <th class="num">집행액</th>
+              <th class="num">잔액</th>
+              <th class="num">집행률</th>
+            </tr>
+          </thead>
+          <tbody id="summary-body">
+            <tr><td colspan="5" class="empty">불러오는 중…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <span><b class="warn">주황</b> 90% 이상</span>
+        <span><b class="over">빨강</b> 100% 초과</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>지출 목록</h2>
+      <p class="sub" id="list-sub"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>일자</th>
+              <th>부서</th>
+              <th>항목</th>
+              <th class="num">금액</th>
+              <th>내용</th>
+              <th>작성자</th>
+              <th>상태</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="list-body">
+            <tr><td colspan="9" class="empty">불러오는 중…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2>변경이력</h2>
+      <p class="sub" id="history-sub">등록·수정·삭제가 모두 기록됩니다. 작성자는 확인되지 않으므로 '누가'는 보증하지 않습니다.</p>
+      <div class="filters">
+        <label>대상ID
+          <input type="text" id="h-id" placeholder="예: E0012" maxlength="10">
+        </label>
+        <label>건수
+          <select id="h-limit">
+            <option value="20">최근 20건</option>
+            <option value="50" selected>최근 50건</option>
+            <option value="100">최근 100건</option>
+          </select>
+        </label>
+        <button id="btn-history">이력 조회</button>
+        <button id="btn-history-all">전체 보기</button>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead>
+            <tr>
+              <th>일시</th>
+              <th>작업</th>
+              <th>대상ID</th>
+              <th>변경 내용</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="4" class="empty">불러오는 중…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

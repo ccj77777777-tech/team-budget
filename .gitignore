@@ -1,0 +1,19 @@
+# 비밀값·로컬 설정
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+.clasp.json
+.clasprc.json
+.claude/settings.local.json
+
+# 편집기·OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 도구
+node_modules/
