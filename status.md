@@ -3,7 +3,7 @@
 마지막 갱신: 2026-12-14
 
 ## 현재 단계
-**9단계(GitHub Pages 공개) 로컬 준비 완료 — GitHub 저장소 생성·push·Pages 설정 대기**
+**9단계까지 완료 — 공개 주소에서 사용자 쓰기 시험(등록·수정·삭제·이력) 대기**
 
 ## 단계 표
 | # | 단계 | 상태 | 메모 |
@@ -17,7 +17,7 @@
 | 6 | 삭제 | 배포됨, 화면 시험 대기 | 배포 반영 확인(없는 ID 거절 응답) |
 | 7 | 변경이력 확인 | 배포됨, 화면 시험 대기 | 배포 반영 확인(history 응답 total 0) |
 | 8 | Apps Script 배포 (최종) | 완료 | 웹앱 doGet 에 version 1.0.0 표시 확인 |
-| 9 | GitHub Pages 공개 | 진행 중 | README·.gitignore·비밀값 점검·로컬 커밋 완료, 저장소 생성·push 전 |
+| 9 | GitHub Pages 공개 | 완료 | 공개 저장소 생성·push, Pages(main /docs) 빌드 성공, 공개 주소에서 데이터 표시 확인 |
 
 상태 값: 대기 / 진행 중 / 사용자 작업 대기 / 완료
 
@@ -47,10 +47,11 @@
 - 2026-12-14: 8단계 배포 확인 — 웹앱 주소 doGet 응답에 version `1.0.0 (2026-12-14, 8단계 최종)`
 - 2026-12-14: 9단계 준비 — `README.md`(기능·구조·API·설치·편집기 함수·보안 한계), `.gitignore`(비밀값·로컬 설정 제외), 비밀값 점검(웹앱 주소는 `docs/config.js` 에만, 스프레드시트 ID·이메일·키 없음), `git init` + main 브랜치 첫 커밋(로컬만)
 
+- 2026-12-14: 9단계 — 사용자 승인 후 `gh` 로 공개 저장소 `team-budget` 생성·push, Pages API 로 main `/docs` 공개. 첫 빌드는 취소되고 두 번째 빌드 성공. 헤드리스 Edge(로그인 없음)로 공개 주소를 열어 30건·집행률 표시 확인
+
 ## 다음 할 일
-1. 사용자: GitHub 공개 저장소 생성·push·Pages(main, /docs) 설정 — 또는 Claude 에게 `gh` 로 맡기기(승인 필요)
-2. 사용자: Pages 주소에서 등록·수정·삭제·이력 시험 (실제 쓰기 시험은 아직 0건)
-3. Claude: Pages 주소를 받으면 status 에 기록하고 마무리
+1. 사용자: 공개 주소에서 등록 → 수정 → 삭제 → 변경이력 확인 (실제 쓰기 시험은 아직 0건)
+2. 문제가 있으면 알려 주기. 없으면 프로젝트 완료
 
 ## 결정 사항
 - 요청: POST + `Content-Type: text/plain`, 응답 JSON `{ok, data | error}`
@@ -73,4 +74,5 @@
 
 ## 기록할 값
 - 웹앱 주소(시험용 배포, 공개 값): `docs/config.js` 참고. 이후 단계는 같은 배포에 새 버전으로 올려 주소 유지
-- GitHub Pages 주소: (9단계 후 기록)
+- GitHub 저장소: https://github.com/ccj77777777-tech/team-budget
+- GitHub Pages 주소: https://ccj77777777-tech.github.io/team-budget/
