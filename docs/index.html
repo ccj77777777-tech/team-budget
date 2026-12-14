@@ -118,13 +118,47 @@
     .legend b.warn { color: var(--warn); }
     .legend b.over { color: var(--over); }
     .empty { color: var(--muted); text-align: center; padding: 24px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    #auth-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+    #auth-box input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; width: 130px; }
+    #auth-box .who { font-weight: 600; }
+    #pw-panel { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfc; }
+    #pw-panel form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    #pw-panel input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; width: 150px; }
+    .login-note { padding: 14px; background: #fafbfc; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+    .mine { font-size: 11px; color: var(--accent); }
+    body.logged-out #list-body button[data-act] { display: none; }
   </style>
 </head>
 <body>
   <header>
-    <h1>팀 예산관리</h1>
+    <div class="topbar">
+      <h1>팀 예산관리</h1>
+      <div id="auth-box">
+        <form id="login-form" novalidate>
+          <input type="text" id="l-id" placeholder="아이디" autocomplete="username" maxlength="20">
+          <input type="password" id="l-pw" placeholder="비밀번호" autocomplete="current-password" maxlength="100">
+          <button type="submit" class="primary" id="btn-login">로그인</button>
+        </form>
+        <div id="user-box" class="hidden">
+          <span class="who" id="who"></span> 님
+          <button type="button" class="small" id="btn-pw">비밀번호 변경</button>
+          <button type="button" class="small" id="btn-logout">로그아웃</button>
+        </div>
+      </div>
+    </div>
+    <div id="pw-panel" class="hidden">
+      <form id="pw-form" novalidate>
+        <input type="password" id="pw-old" placeholder="현재 비밀번호" autocomplete="current-password" maxlength="100">
+        <input type="password" id="pw-new" placeholder="새 비밀번호 (8자 이상)" autocomplete="new-password" maxlength="100">
+        <input type="password" id="pw-new2" placeholder="새 비밀번호 확인" autocomplete="new-password" maxlength="100">
+        <button type="submit" class="primary small" id="btn-pw-save">변경</button>
+        <button type="button" class="small" id="btn-pw-cancel">취소</button>
+      </form>
+    </div>
     <div class="notice">
-      가상 데이터 전용입니다. 이 페이지의 웹앱 주소를 아는 사람은 누구나 데이터를 읽고 쓸 수 있으니 실제 예산·개인정보를 넣지 마세요.
+      가상 데이터 전용입니다. 조회는 누구나 할 수 있고, 등록·수정·삭제는 로그인한 사람이 본인이 등록한 것만 할 수 있습니다. 실제 예산·개인정보를 넣지 마세요.
     </div>
   </header>
 
@@ -158,7 +192,8 @@
     <section id="form-section">
       <h2 id="form-title">지출 등록</h2>
       <p class="sub">금액은 1원 이상 정수, 부서·항목은 예산에 등록된 것만 고를 수 있습니다. 예산을 넘으면 저장 전에 확인합니다.</p>
-      <form id="expense-form" novalidate>
+      <div id="login-note" class="login-note">등록·수정·삭제는 로그인한 뒤에 할 수 있습니다. 계정은 관리자에게 요청하세요.</div>
+      <form id="expense-form" class="hidden" novalidate>
         <div class="form-grid">
           <label><span>일자 <span class="req">*</span></span>
             <input type="date" id="e-date" required>
@@ -175,14 +210,11 @@
           <label class="wide"><span>내용</span>
             <input type="text" id="e-memo" maxlength="200">
           </label>
-          <label><span>작성자 <span class="req">*</span></span>
-            <input type="text" id="e-author" maxlength="30" required>
-          </label>
         </div>
         <div class="form-actions">
           <button type="submit" class="primary" id="btn-save">등록</button>
           <button type="button" class="hidden" id="btn-cancel-edit">수정 취소</button>
-          <span class="hint">작성자는 확인되지 않습니다(로그인 없음). 이 브라우저에 기억해 둡니다.</span>
+          <span class="hint">작성자는 로그인한 사용자 이름(<b id="author-name"></b>)으로 자동 기록됩니다.</span>
         </div>
       </form>
     </section>
@@ -238,7 +270,7 @@
     </section>
     <section>
       <h2>변경이력</h2>
-      <p class="sub" id="history-sub">등록·수정·삭제가 모두 기록됩니다. 작성자는 확인되지 않으므로 '누가'는 보증하지 않습니다.</p>
+      <p class="sub" id="history-sub">등록·수정·삭제가 모두 기록됩니다. 작업자는 로그인한 사용자 이름입니다. 로그인 도입 전 기록은 '-' 로 보입니다.</p>
       <div class="filters">
         <label>대상ID
           <input type="text" id="h-id" placeholder="예: E0012" maxlength="10">
@@ -260,11 +292,12 @@
               <th>일시</th>
               <th>작업</th>
               <th>대상ID</th>
+              <th>작업자</th>
               <th>변경 내용</th>
             </tr>
           </thead>
           <tbody id="history-body">
-            <tr><td colspan="4" class="empty">불러오는 중…</td></tr>
+            <tr><td colspan="5" class="empty">불러오는 중…</td></tr>
           </tbody>
         </table>
       </div>
